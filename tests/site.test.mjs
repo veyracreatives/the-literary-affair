@@ -18,7 +18,7 @@ const read = (f) => readFileSync(f, 'utf8');
 /** Resolve a site URL path (with base) to a file in dist. */
 function exists(urlPath) {
   const clean = decodeURI(urlPath.split('#')[0].split('?')[0]);
-  if (!clean.startsWith(BASE + '/') && clean !== BASE) return true; // outside the site
+  if (!clean.startsWith(BASE + '/') && clean !== BASE) return false; // a root path that skips the base would 404 on GitHub Pages
   const rel = clean.slice(BASE.length) || '/';
   const target = join(DIST, rel);
   return rel.endsWith('/') ? existsSync(join(target, 'index.html')) : existsSync(target);

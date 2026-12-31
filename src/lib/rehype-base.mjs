@@ -15,6 +15,10 @@ export function rehypeBase({ base = '/' } = {}) {
         }
       }
     }
+    if (node.type === 'raw' && prefix && typeof node.value === 'string') {
+      node.value = node.value.replace(/\b(src|href)="\/(?!\/)([^"]*)"/g, (/** @type {string} */ m, /** @type {string} */ attr, /** @type {string} */ rest) =>
+        ('/' + rest).startsWith(prefix + '/') ? m : `${attr}="${prefix}/${rest}"`);
+    }
     if (node.children) node.children.forEach(walk);
   };
   return (/** @type {any} */ tree) => walk(tree);
