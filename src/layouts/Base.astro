@@ -1,0 +1,98 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ReadingSettings from '../components/ReadingSettings.astro';
+import { absolute, getSettings, NOINDEX, url } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string | undefined;
+  imageAlt?: string | undefined;
+  type?: 'website' | 'article';
+  published?: Date;
+  hero?: boolean;
+  active?: string;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description, image, imageAlt = '', type = 'website', published, hero = false, active = '', jsonLd = [] } = Astro.props;
+const s = await getSettings();
+const site = Astro.site;
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = absolute(image ?? s.photo, site);
+const home = absolute('/', site);
+const graph = [
+  {
+    '@type': 'WebSite',
+    '@id': `${home}#website`,
+    url: home,
+    name: s.name,
+    description: s.description,
+    inLanguage: 'en',
+    publisher: { '@id': `${home}#leha` },
+    potentialAction: { '@type': 'SearchAction', target: `${absolute('/journal/', site)}?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
+  },
+  {
+    '@type': 'Person',
+    '@id': `${home}#leha`,
+    name: s.author,
+    url: absolute('/about/', site),
+    image: absolute(s.photo, site),
+    jobTitle: 'Writer and creative strategist',
+    description: s.authorBio,
+    sameAs: [s.instagram, s.x, s.facebook, s.linkedin, s.wheelingTogetherInstagram],
+  },
+  ...jsonLd,
+];
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {NOINDEX && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="author" content={s.author} />
+    <meta name="theme-color" content="#121a2c" />
+    <meta property="og:site_name" content={s.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta property="og:locale" content="en_IN" />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@literaryleha" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={`${s.name} RSS`} href={url('/rss.xml')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script is:inline>
+      try {
+        const p = JSON.parse(localStorage.getItem('tla-prefs') || '{}');
+        const d = document.documentElement;
+        for (const k of ['size', 'theme', 'motion', 'font']) if (p[k]) d.dataset[k] = p[k];
+      } catch {}
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
+  </head>
+  <body class:list={[{ 'has-hero': hero }]}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header active={active} />
+    <ReadingSettings />
+    <slot />
+    <Footer />
+    <div class="progress" aria-hidden="true"><span></span></div>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

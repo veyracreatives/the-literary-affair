@@ -1,0 +1,39 @@
+---
+import { getSettings, url } from '../lib/site';
+interface Props { active?: string }
+const { active = '' } = Astro.props;
+const s = await getSettings();
+const nav = [
+  { href: '/journal/', label: 'Journal', key: 'journal' },
+  { href: '/wheeling-together/', label: 'Wheeling Together', key: 'wt' },
+  { href: '/about/', label: 'About', key: 'about' },
+];
+---
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href={url('/')}>{s.name}</a>
+    <nav class="main-nav" aria-label="Main">
+      {nav.map((n) => <a href={url(n.href)} aria-current={n.key === active ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <div class="head-tools">
+      <a class="icon-btn" href={url('/journal/#search')} aria-label="Search the journal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+      </a>
+      <button class="icon-btn a11y-open" type="button" aria-haspopup="dialog" aria-controls="a11y" aria-label="Reading settings"><span aria-hidden="true" class="aa">Aa</span></button>
+      <button class="icon-btn menu-open" type="button" aria-controls="drawer" aria-expanded="false" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg>
+      </button>
+    </div>
+  </div>
+  <div class="drawer" id="drawer" hidden>
+    <nav aria-label="Mobile" class="wrap">
+      <a href={url('/')}>Home</a>
+      <a href={url('/journal/')}>Journal</a>
+      <a href={url('/category/poetry/')}>Poetry</a>
+      <a href={url('/category/books/')}>Books</a>
+      <a href={url('/category/musings/')}>Musings</a>
+      <a href={url('/wheeling-together/')}>Wheeling Together</a>
+      <a href={url('/about/')}>About Leha</a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,88 @@
+# Pages CMS (https://pagescms.org): a free editor for this site.
+# Leha signs in at https://app.pagescms.org with GitHub and edits posts here, with no code.
+# Every save is a Git commit, so any change or deletion can be undone from the history.
+media:
+  input: public/images/uploads
+  output: /images/uploads
+  categories: [image]
+  rename: safe
+  maxsize: 8MB
+
+content:
+  - name: posts
+    label: Blog posts
+    type: collection
+    path: src/content/posts
+    filename: "{primary}.md"
+    view:
+      fields: [title, category, date, draft]
+      primary: title
+      sort: [date, title]
+      search: [title, excerpt]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Publish date
+        description: The date shown on the post. It also forms the post's web address, so avoid changing it after publishing.
+        type: date
+        required: true
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm:ss"
+      - name: category
+        label: Shelf
+        type: select
+        required: true
+        options:
+          values: [Poetry, Musings, Books, Fiction, Pop Culture, Blogging, Awareness & Advocacy, Life on Wheels, Travel & Accessibility]
+      - name: excerpt
+        label: Short summary
+        description: One or two sentences. Shown on cards, in Google results and when the link is shared.
+        type: text
+      - name: image
+        label: Cover photo
+        type: image
+      - name: imageAlt
+        label: Cover photo description
+        description: Describe the photo for readers who use screen readers, for example "Leha and Ajay at the Taj Mahal".
+        type: string
+      - name: draft
+        label: Keep as draft (hidden from the website)
+        type: boolean
+        default: true
+      - name: body
+        label: Post
+        type: rich-text
+
+  - name: settings
+    label: Site details
+    type: file
+    path: src/content/settings/site.json
+    list: true
+    fields:
+      - { name: id, label: Internal id (leave as "site"), type: string, required: true }
+      - { name: name, label: Site name, type: string }
+      - { name: tagline, label: Tagline (home page headline), type: string }
+      - { name: description, label: Description (under the headline and in Google), type: text }
+      - { name: author, label: Author name, type: string }
+      - { name: authorBio, label: Short bio (under each post), type: text }
+      - { name: photo, label: Author photo, type: image }
+      - { name: photoAlt, label: Author photo description, type: string }
+      - { name: workEmail, label: Work email, type: string }
+      - { name: blogchatterEmail, label: Blogchatter email, type: string }
+      - { name: mediaKit, label: Media kit link, type: string }
+      - { name: subscribers, label: Number of email subscribers, type: number }
+      - { name: totalReads, label: Total reads (for example 59k+), type: string }
+      - { name: yearsExperience, label: Years of experience (for example 6+), type: string }
+      - { name: instagram, label: Instagram link, type: string }
+      - { name: x, label: X link, type: string }
+      - { name: facebook, label: Facebook link, type: string }
+      - { name: linkedin, label: LinkedIn link, type: string }
+      - { name: wheelingTogetherInstagram, label: Wheeling Together Instagram link, type: string }
+      - { name: ajayInstagram, label: Ajay's Instagram link, type: string }

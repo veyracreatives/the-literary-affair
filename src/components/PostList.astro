@@ -1,0 +1,31 @@
+---
+import { categoryByName } from '../lib/categories';
+import { formatDate, isoDate, postPath, summary, url, type Post } from '../lib/site';
+
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+---
+<div class="j-list" id="j-list">
+  {years.map((y) => (
+    <section class="j-group" data-year={y} aria-labelledby={`y-${y}`}>
+      <h2 class="j-year" id={`y-${y}`}>{y}</h2>
+      {posts.filter((p) => p.data.date.getUTCFullYear() === y).map((p) => {
+        const cat = categoryByName(p.data.category);
+        const ex = summary(p);
+        return (
+          <a class="j-row" href={url(postPath(p))} data-search={`${p.data.title} ${ex} ${cat.name}`.toLowerCase()}>
+            <span class="j-date"><time datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time></span>
+            <span class="j-main">
+              <span class:list={['label', cat.journal]}>{cat.name}</span>
+              <span class="j-t">{p.data.title}</span>
+              {ex && <span class="j-e">{ex}</span>}
+            </span>
+            {p.data.image ? <span class="j-thumb"><img src={url(p.data.image)} alt="" loading="lazy" decoding="async" /></span> : <span class:list={['j-thumb', 'empty', cat.journal]} aria-hidden="true"></span>}
+          </a>
+        );
+      })}
+    </section>
+  ))}
+  <p class="j-empty" hidden>Nothing found. Try another word, or <a href={url('/journal/')}>see everything</a>.</p>
+</div>

@@ -1,0 +1,26 @@
+---
+import { getSettings, url } from '../lib/site';
+const s = await getSettings();
+const year = new Date().getFullYear();
+---
+<footer class="site-foot">
+  <div class="wrap foot-grid">
+    <div class="foot-intro">
+      <p class="foot-brand">{s.name}</p>
+      <p class="foot-line">{s.tagline} Books, poetry, pop culture and life on wheels, written by {s.author}.</p>
+    </div>
+    <nav aria-label="Footer: read">
+      <h2>Read</h2>
+      <a href={url('/category/poetry/')}>Poetry</a><a href={url('/category/musings/')}>Musings</a><a href={url('/category/books/')}>Books</a><a href={url('/category/fiction/')}>Fiction</a><a href={url('/category/pop-culture/')}>Pop Culture</a>
+    </nav>
+    <nav aria-label="Footer: Wheeling Together">
+      <h2>Wheeling Together</h2>
+      <a href={url('/category/awareness-advocacy/')}>Awareness &amp; Advocacy</a><a href={url('/category/life-on-wheels/')}>Life on Wheels</a><a href={s.wheelingTogetherInstagram} rel="noopener" target="_blank">Instagram</a>
+    </nav>
+    <nav aria-label="Footer: follow Leha">
+      <h2>Follow Leha</h2>
+      <a href={s.instagram} rel="noopener me" target="_blank">Instagram</a><a href={s.x} rel="noopener me" target="_blank">X</a><a href={s.facebook} rel="noopener me" target="_blank">Facebook</a><a href={s.linkedin} rel="noopener me" target="_blank">LinkedIn</a>
+    </nav>
+  </div>
+  <div class="wrap foot-base"><span>© {year} {s.author}</span><span><a href={url('/rss.xml')}>RSS feed</a></span></div>
+</footer>
