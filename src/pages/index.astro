@@ -1,0 +1,169 @@
+---
+import Base from '../layouts/Base.astro';
+import Story from '../components/Story.astro';
+import { CATEGORIES, categoryByName } from '../lib/categories';
+import { absolute, formatDate, getPosts, getSettings, postPath, readingMinutes, summary, url } from '../lib/site';
+
+const s = await getSettings();
+const posts = await getPosts();
+const [lead, ...rest] = posts;
+if (!lead) throw new Error('No posts');
+const latest = rest.slice(0, 5);
+const counts = new Map<string, number>();
+for (const p of posts) counts.set(p.data.category, (counts.get(p.data.category) ?? 0) + 1);
+const wt = posts.filter((p) => categoryByName(p.data.category).journal === 'wt');
+const wtCover = wt.find((p) => p.data.image) ?? lead;
+const tlaCover = posts.find((p) => p.id === 'mystery-of-the-tbr-that-never-ends') ?? lead;
+const feature = posts.find((p) => p.id.startsWith('5-things-people-get-wrong')) ?? wtCover;
+const poem = posts.find((p) => p.id.startsWith('its-in-the-details')) ?? posts.find((p) => p.data.category === 'Poetry');
+const poemText = (poem?.body ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const poemLines = poemText.split(/(?<=[.])\s+/).slice(0, 4);
+const archive = posts.filter((p) => p.data.image && p.data.date.getUTCFullYear() < 2024).filter((_, i) => i % 3 === 0).slice(0, 12);
+const firstYear = posts.at(-1)?.data.date.getUTCFullYear() ?? 2017;
+const leadCat = categoryByName(lead.data.category);
+const site = Astro.site;
+---
+<Base
+  title={`${s.name} · ${s.author}`}
+  description={`${s.tagline} ${s.description}`}
+  image={lead.data.image}
+  hero
+  active="home"
+  jsonLd={[{
+    '@type': 'Blog',
+    '@id': `${absolute('/', site)}#blog`,
+    name: s.name,
+    url: absolute('/', site),
+    author: { '@id': `${absolute('/', site)}#leha` },
+    blogPost: posts.slice(0, 10).map((p) => ({ '@type': 'BlogPosting', headline: p.data.title, url: absolute(postPath(p), site), datePublished: p.data.date.toISOString() })),
+  }]}
+>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-t">
+      {lead.data.image && <img class="hero-bg" src={url(lead.data.image)} alt="" fetchpriority="high" />}
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="glow" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-t" class="hero-title">{s.tagline}</h1>
+          <p class="hero-sub">{s.description}</p>
+          <div class="hero-cta">
+            <a class="btn" href={url(postPath(lead))}>Read the latest story</a>
+            <a class="link light" href={url('/journal/')}>Browse all {posts.length} pieces</a>
+          </div>
+        </div>
+        <a class="hero-latest" href={url(postPath(lead))}>
+          <span class="label light">Latest in {leadCat.name}</span>
+          <span class="hl-title">{lead.data.title}</span>
+          <span class="hl-meta">{formatDate(lead.data.date)} · {readingMinutes(lead.body)} min read</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="intro wrap" aria-label="About the journal">
+      <p class="intro-text reveal">A creative journal on books, art, pop culture and poetry, and the home of Wheeling Together: life on wheels with her partner Ajay.</p>
+      <dl class="figures reveal">
+        <div><dt>Pieces published</dt><dd>{posts.length}</dd></div>
+        <div><dt>Poems</dt><dd>{counts.get('Poetry') ?? 0}</dd></div>
+        <div><dt>Writing since</dt><dd>{firstYear}</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap block" aria-labelledby="new-t">
+      <div class="block-head"><h2 id="new-t" class="h2">New on the journal</h2><a class="link" href={url('/journal/')}>See everything</a></div>
+      <div class="latest">
+        {latest[0] && <Story post={latest[0]} variant="lead" />}
+        <div class="latest-list">{latest.slice(1).map((p) => <Story post={p} variant="row" />)}</div>
+      </div>
+    </section>
+
+    <section class="split" aria-label="Two journals">
+      <div class="split-half split-tla">
+        {tlaCover.data.image && <img src={url(tlaCover.data.image)} alt="" loading="lazy" />}
+        <div class="split-copy reveal">
+          <h2 class="h2">The Literary Affair</h2>
+          <p>A creative space for books, art, pop culture, poetry and creative expression. Reflections on creativity, culture and life's deeper meanings.</p>
+          <a class="link light" href={url('/journal/')}>Read the journal</a>
+        </div>
+      </div>
+      <div class="split-half split-wt">
+        {wtCover.data.image && <img src={url(wtCover.data.image)} alt="" loading="lazy" />}
+        <div class="split-copy reveal">
+          <h2 class="h2">Wheeling Together</h2>
+          <p>Leha's journey as a wheelchair user with her partner Ajay. Raising awareness, exploring accessibility and celebrating life on wheels.</p>
+          <a class="link light" href={url('/wheeling-together/')}>Explore Wheeling Together</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap block" aria-labelledby="shelf-t">
+      <div class="block-head"><h2 id="shelf-t" class="h2">Find your shelf</h2></div>
+      <div class="shelves">
+        {CATEGORIES.filter((c) => c.journal === 'tla' && counts.get(c.name)).map((c) => (
+          <a class="shelf reveal" href={url(`/category/${c.slug}/`)}>
+            <span class="shelf-name">{c.name}</span>
+            <span class="shelf-blurb">{c.blurb}</span>
+            <span class="shelf-n" aria-label={`${counts.get(c.name)} pieces`}>{counts.get(c.name)}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    {poem && (
+      <section class="poem" aria-labelledby="poem-t">
+        <div class="glow glow-poem" aria-hidden="true"></div>
+        <div class="wrap poem-inner">
+          <h2 id="poem-t" class="label light">From the poetry shelf: {poem.data.title}</h2>
+          <blockquote class="poem-quote reveal">{poemLines.map((l, i) => <>{l}{i < poemLines.length - 1 && <br />}</>)}</blockquote>
+          <a class="link light" href={url(postPath(poem))}>Read the whole poem</a>
+        </div>
+      </section>
+    )}
+
+    <section class="block" aria-labelledby="arc-t">
+      <div class="wrap block-head">
+        <h2 id="arc-t" class="h2">From the archive</h2>
+        <div class="rail-ctl">
+          <button class="icon-btn rail-prev" type="button" aria-label="Previous stories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+          <button class="icon-btn rail-next" type="button" aria-label="Next stories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+        </div>
+      </div>
+      <div class="rail" tabindex="0" role="region" aria-label="Stories from the archive, scroll sideways">
+        {archive.map((p) => <Story post={p} variant="rail" />)}
+      </div>
+    </section>
+
+    <section class="feature" aria-labelledby="feat-t">
+      {feature.data.image && <img src={url(feature.data.image)} alt="" loading="lazy" />}
+      <div class="feature-shade" aria-hidden="true"></div>
+      <div class="wrap feature-inner reveal">
+        <span class="label light">Wheeling Together · {feature.data.category}</span>
+        <h2 id="feat-t" class="feature-title">{feature.data.title}</h2>
+        <p>{summary(feature)}</p>
+        <a class="link light" href={url(postPath(feature))}>Read the story</a>
+      </div>
+    </section>
+
+    <section class="wrap block about-strip" aria-labelledby="ab-t">
+      <div class="as-img reveal"><img src={url(s.photo)} alt={s.photoAlt} loading="lazy" /></div>
+      <div class="as-copy reveal">
+        <h2 id="ab-t" class="h2">Hi, I'm Leha.</h2>
+        <p class="lede">“When it comes to storytelling and design, less is often more.”</p>
+        <p>Creative strategist with over six years in design, content creation and digital marketing. I write here about the things I love and the life I live.</p>
+        <div class="links"><a class="link" href={url('/about/')}>More about Leha</a><a class="link" href={url('/about/#work')}>Work with Leha</a></div>
+      </div>
+    </section>
+
+    <section class="wrap block" aria-labelledby="sub-t">
+      <div class="subscribe reveal">
+        <div><h2 id="sub-t" class="h2">Letters from the journal</h2><p>New posts by email. Join {s.subscribers} other readers.</p></div>
+        <form class="sub-form" novalidate>
+          <label class="sr" for="sub-email">Email address</label>
+          <input id="sub-email" name="email" type="email" placeholder="Your email address" autocomplete="email" required />
+          <button class="btn" type="submit">Subscribe</button>
+          <p class="sub-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+</Base>

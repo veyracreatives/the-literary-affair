@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { absolute, getPosts, getSettings, url } from '../lib/site';
+const s = await getSettings();
+const posts = await getPosts();
+const firstYear = posts.at(-1)?.data.date.getUTCFullYear() ?? 2017;
+---
+<Base title={`About ${s.author} · ${s.name}`} description={`${s.author}: writer, creative strategist and wheelchair user. Contact, media kit and collaborations.`} image={s.photo} imageAlt={s.photoAlt} active="about"
+  jsonLd={[{ '@type': 'AboutPage', name: `About ${s.author}`, url: absolute('/about/', Astro.site), mainEntity: { '@id': `${absolute('/', Astro.site)}#leha` } }]}>
+  <main id="main">
+    <section class="about-hero wrap">
+      <div class="ah-img"><img src={url(s.photo)} alt={s.photoAlt} /></div>
+      <div class="ah-copy">
+        <h1 class="page-title">Hi! I'm Leha.</h1>
+        <p class="lede"><strong>The Literary Affair</strong> is my creative space where I dive into the worlds of books, art, pop culture, poetry and creative expression, sparking thoughtful conversations that inspire and connect. It's a place where ideas come alive, blending reflections on creativity, culture, and life's deeper meanings.</p>
+        <p><strong>Wheeling Together</strong> is where I share my personal journey as a wheelchair user with my partner, <a href={s.ajayInstagram} target="_blank" rel="noopener">Ajay</a>. This space is dedicated to raising awareness, exploring accessibility, and celebrating the beauty of life on wheels, one adventure at a time.</p>
+        <p>Professionally, creative strategy is my strong point with over six years of experience in design, content creation, and digital marketing. At my workspace, Blogchatter, I focus on crafting engaging community campaigns and building brand stories that resonate across digital platforms. My approach is centred on clear, effective communication, with a belief in simplicity, because when it comes to storytelling and design, less is often more.</p>
+      </div>
+    </section>
+    <section class="wrap block" aria-label="In numbers">
+      <dl class="figures figures-4 reveal">
+        <div><dt>Pieces published</dt><dd>{posts.length}</dd></div>
+        <div><dt>Years in design, content and marketing</dt><dd>{s.yearsExperience}</dd></div>
+        <div><dt>Reads on the blog</dt><dd>{s.totalReads}</dd></div>
+        <div><dt>Writing since</dt><dd>{firstYear}</dd></div>
+      </dl>
+    </section>
+    <section class="wrap block" id="work" aria-labelledby="work-t">
+      <div class="block-head"><h2 id="work-t" class="h2">Get in touch</h2></div>
+      <div class="contacts">
+        <div class="contact reveal"><h3>Work with Leha</h3><p>Design, content, creative strategy and Wheeling Together projects.</p><a class="btn" href={`mailto:${s.workEmail}`}>{s.workEmail}</a></div>
+        <div class="contact reveal"><h3>Blogchatter</h3><p>For Blogchatter-related queries.</p><a class="link" href={`mailto:${s.blogchatterEmail}`}>{s.blogchatterEmail}</a></div>
+        <div class="contact reveal"><h3>Media kit</h3><p>Leha's audience and collaborations in one PDF.</p><a class="link" href={s.mediaKit} target="_blank" rel="noopener">Download the media kit (PDF)</a></div>
+      </div>
+    </section>
+  </main>
+</Base>

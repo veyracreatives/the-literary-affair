@@ -1,0 +1,28 @@
+---
+import { categoryByName } from '../lib/categories';
+import { formatDate, isoDate, postPath, readingMinutes, summary, url, type Post } from '../lib/site';
+
+interface Props {
+  post: Post;
+  variant?: 'lead' | 'row' | 'rail' | 'keep';
+  showExcerpt?: boolean;
+  eager?: boolean;
+}
+const { post, variant = 'keep', showExcerpt = variant !== 'row', eager = false } = Astro.props;
+const cat = categoryByName(post.data.category);
+const mins = readingMinutes(post.body);
+const ex = summary(post);
+---
+<a class:list={['story', `story-${variant}`, 'reveal']} href={url(postPath(post))}>
+  {post.data.image ? (
+    <span class="st-img"><img src={url(post.data.image)} alt={post.data.imageAlt} loading={eager ? 'eager' : 'lazy'} decoding="async" /></span>
+  ) : (
+    <span class="st-img type-only" aria-hidden="true"><span>{post.data.title}</span></span>
+  )}
+  <span class="st-body">
+    <span class:list={['label', cat.journal]}>{cat.name}</span>
+    <span class="st-title">{post.data.title}</span>
+    {showExcerpt && ex && <span class="st-ex">{ex}</span>}
+    <span class="meta"><time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time> · {mins} min read</span>
+  </span>
+</a>

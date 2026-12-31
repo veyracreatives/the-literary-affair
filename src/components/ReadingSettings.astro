@@ -1,0 +1,26 @@
+---
+const groups = [
+  { pref: 'size', legend: 'Text size', options: [['', 'A'], ['l', 'A+'], ['xl', 'A++']] },
+  { pref: 'theme', legend: 'Colours', options: [['', 'Lamplight'], ['dark', 'Night'], ['contrast', 'High contrast']] },
+  { pref: 'font', legend: 'Typeface', options: [['', 'Serif'], ['sans', 'Easy-read sans']] },
+  { pref: 'motion', legend: 'Motion', options: [['', 'On'], ['off', 'Reduced']] },
+];
+---
+<div class="a11y" id="a11y" role="dialog" aria-modal="true" aria-labelledby="a11y-t" hidden>
+  <div class="a11y-card">
+    <div class="a11y-top">
+      <h2 id="a11y-t">Reading settings</h2>
+      <button class="icon-btn a11y-close" type="button" aria-label="Close reading settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    </div>
+    <p class="a11y-note">Make the page easier to read. Your choice is remembered on this device.</p>
+    {groups.map((g) => (
+      <fieldset>
+        <legend>{g.legend}</legend>
+        <div class="seg" data-pref={g.pref}>
+          {g.options.map(([v, l]) => <button type="button" data-v={v} aria-pressed="false">{l}</button>)}
+        </div>
+      </fieldset>
+    ))}
+    <button class="link a11y-reset" type="button">Reset to default</button>
+  </div>
+</div>

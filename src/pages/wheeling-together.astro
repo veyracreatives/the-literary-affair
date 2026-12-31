@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Story from '../components/Story.astro';
+import { CATEGORIES, categoryByName } from '../lib/categories';
+import { absolute, getPosts, getSettings, url } from '../lib/site';
+const s = await getSettings();
+const all = await getPosts();
+const posts = all.filter((p) => categoryByName(p.data.category).journal === 'wt');
+const cover = posts.find((p) => p.data.image);
+const counts = new Map<string, number>();
+for (const p of posts) counts.set(p.data.category, (counts.get(p.data.category) ?? 0) + 1);
+const [first, ...others] = posts;
+---
+<Base title={`Wheeling Together · ${s.name}`} description="Leha and Ajay on disability, accessibility and life on wheels." image={cover?.data.image} hero active="wt"
+  jsonLd={[{ '@type': 'CollectionPage', name: 'Wheeling Together', url: absolute('/wheeling-together/', Astro.site) }]}>
+  <main id="main">
+    <section class="hero hero-page" aria-labelledby="wt-t">
+      {cover?.data.image && <img class="hero-bg" src={url(cover.data.image)} alt="" fetchpriority="high" />}
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="glow" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <h1 id="wt-t" class="hero-title">Wheeling Together</h1>
+          <p class="hero-sub">Leha shares her journey as a wheelchair user with her partner Ajay. Raising awareness, exploring accessibility and celebrating life on wheels, one adventure at a time.</p>
+          <div class="hero-cta"><a class="btn" href="#stories">Read the stories</a><a class="link light" href={s.wheelingTogetherInstagram} target="_blank" rel="noopener">Follow on Instagram</a></div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap block" aria-labelledby="topics-t">
+      <div class="block-head"><h2 id="topics-t" class="h2">What we write about</h2></div>
+      <div class="shelves">
+        {CATEGORIES.filter((c) => c.journal === 'wt').map((c) => counts.get(c.name) ? (
+          <a class="shelf reveal" href={url(`/category/${c.slug}/`)}><span class="shelf-name">{c.name}</span><span class="shelf-blurb">{c.blurb}</span><span class="shelf-n">{counts.get(c.name)}</span></a>
+        ) : (
+          <div class="shelf reveal"><span class="shelf-name">{c.name}</span><span class="shelf-blurb">{c.blurb}</span><span class="shelf-n soon">Soon</span></div>
+        ))}
+      </div>
+    </section>
+    <section class="wrap block" id="stories" aria-labelledby="stories-t">
+      <div class="block-head"><h2 id="stories-t" class="h2">The stories</h2></div>
+      <div class="latest">
+        {first && <Story post={first} variant="lead" />}
+        <div class="latest-list">{others.map((p) => <Story post={p} variant="row" />)}</div>
+      </div>
+    </section>
+  </main>
+</Base>

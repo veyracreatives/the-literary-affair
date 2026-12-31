@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import JournalTools from '../components/JournalTools.astro';
+import PostList from '../components/PostList.astro';
+import { absolute, getPosts, getSettings } from '../lib/site';
+const s = await getSettings();
+const posts = await getPosts();
+const firstYear = posts.at(-1)?.data.date.getUTCFullYear() ?? 2017;
+---
+<Base title={`Journal · ${s.name}`} description={`Every poem, essay, review and story by ${s.author} since ${firstYear}.`} active="journal"
+  jsonLd={[{ '@type': 'CollectionPage', name: 'The journal', url: absolute('/journal/', Astro.site), isPartOf: { '@id': `${absolute('/', Astro.site)}#website` } }]}>
+  <main id="main">
+    <section class="page-hero wrap">
+      <h1 class="page-title">The journal</h1>
+      <p class="page-sub">Poems, essays, reviews and stories since {firstYear}. Pick a shelf or search.</p>
+    </section>
+    <section class="wrap" aria-label="All pieces">
+      <JournalTools posts={posts} />
+      <PostList posts={posts} />
+    </section>
+  </main>
+</Base>
